@@ -278,7 +278,7 @@ const d=dd||today(),isT=d===today(),dow=pd(d).getDay(),hr=new Date().getHours(),
 const nm=S.name?', '+esc(S.name):'',bd='';
 let h=top(isT?'Good '+(hr<12?'morning':hr<17?'afternoon':'evening')+nm:'Tomorrow, '+esc(fmt(d,{weekday:'long'})),'<p class="date">'+(isT?'':'<button class="lnk" style="color:#fff" data-act="go" data-c="today">‹ Back to today</button> · ')+esc(fmt(d,{weekday:'long',month:'long',day:'numeric'}))+'</p>','<span style="display:flex;gap:8px;align-items:center">'+bd+'<button class="pillbtn" data-act="style">Style</button></span>',chips())+'<main class="wrap list"><div class="cols"><div>';
 if(isT&&lifeOn()&&S.showHab!==false)h+='<h2 class="sec">Daily habits · '+hd+' of '+S.habits.length+'</h2><div class="anchors">'+S.habits.map(x=>'<button class="anc'+(habDone(x,d)?' done':'')+'" style="--c:'+col(x.color)+'" data-act="hab" data-id="'+esc(x.id)+'" data-c="'+d+'">'+box()+'<span>'+esc(x.name)+'</span></button>').join('')+'</div>';
-h+='<h2 class="sec">'+(isT?'Today':'Tomorrow')+addBtn('day',d)+'</h2>'+(ti.length?ti.map(x=>itemRow(x)).join(''):'<p class="empty">Nothing on '+(isT?'today':'tomorrow')+(F!=='all'?' in '+SP[F].n:'')+'.</p>');
+{const tk=ti.filter(x=>x.kind!=='event'),tdn=tk.filter(x=>x.done).length;h+='<h2 class="sec">'+(isT?'Today':'Tomorrow')+(tk.length?' · '+tdn+' of '+tk.length+' done':'')+addBtn('day',d,'+ More options')+'</h2><form class="add" id="qtf" data-d="'+d+'" style="margin:0 0 10px"><input id="qt" placeholder="'+(isT?'Something came up? Add it here':'Add a to-do for tomorrow')+'" autocomplete="off" enterkeyhint="done"><button>Add</button></form>'+(ti.length?ti.map(x=>itemRow(x)).join(''):'<p class="empty">Nothing on '+(isT?'today':'tomorrow')+(F!=='all'?' in '+SP[F].n:'')+' yet.</p>')}
 if(isT&&car.length)h+='<h2 class="sec">Carried over · pick a new day, no guilt</h2>'+car.map(x=>itemRow(x,x.wt==='day'?'from '+fmt(x.wv,{month:'short',day:'numeric'}):'from earlier')).join('');
 const wb=bucket('week',weekKey());if(isT)h+='<h2 class="sec">Sometime this week'+addBtn('week',weekKey())+'</h2>'+(wb.length?wb.map(x=>itemRow(x)).join(''):'<p class="empty">Nothing floating this week.</p>');
 h+='</div><div>';
@@ -665,6 +665,7 @@ else if(act==='undo'&&undo){S=JSON.parse(undo);undo=null;toastEl.classList.remov
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
 sheet.addEventListener('submit',e=>{e.preventDefault();const m=+$('#tcm').value;if(m>0)startT(Math.min(m,240),m+' minutes')});
 app.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;
+if(f==='qtf'){const i=$('#qt'),v=i.value.trim();if(!v)return;S.items.push({id:uid(),title:v,sp:F==='all'?'life':F,wt:'day',wv:e.target.dataset.d||today(),time:'',kind:'task',done:false,note:''});save();const j=$('#qt');if(j)j.focus();return}
 if(f==='dumpf'){const i=$('#dump'),v=i.value.trim();if(!v)return;S.inbox.unshift({id:uid(),text:v,t:today()});focusNew=true;save();toast('Saved to Brain dump');return}
 if(f==='weakf'){const v=$('#weak').value.trim();if(!v)return;S.mcat.weak.push({id:uid(),text:v});save();const i=$('#weak');if(i)i.focus();return}
 const i=$('#newitem'),v=i.value.trim(),l=cur();if(!v||!l)return;l.items.push({id:uid(),text:v});delete l.sample;focusNew=true;save()});

@@ -692,5 +692,5 @@ sb.auth.onAuthStateChange((ev,s)=>{sbUser=s?s.user:null})}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){clearTimeout(pushT);push()}else pull()});
 setInterval(()=>{if(document.visibilityState==='visible')pull()},60000);
 applyTheme();render();try{sbInit()}catch(e){}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{});let swR=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swR)return;swR=true;if(!busy())location.reload()})}
 }</script></body></html>

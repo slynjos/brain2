@@ -207,8 +207,8 @@ S.streams=['Letters of recommendation','Paper 1','Paper 2','Paper 3','School lis
 S.phases=[{n:'Content review + groundwork',sp:'cycle',s:'2026-10',e:'2026-12'},{n:'Practice + peak MCAT prep',sp:'mcat',s:'2027-01',e:'2027-03'},{n:'Score + writing',sp:'writing',s:'2027-04',e:'2027-04'},{n:'Assembly + submission',sp:'cycle',s:'2027-05',e:'2027-05'}].map((p,i)=>Object.assign({id:'p'+i},p));
 S.mcat={date:'',target:15,sessions:[],fls:[],weak:[]};S.cyc={amcas:'',submit:''};S.phSample=true}
 if(S.name==null)S.name='';S.theme=S.theme||0;S.font=S.font||0;S.check=SHAPES[S.check]?S.check:'circle';
-let editing=false,emode='rows',undo=null,A=null,timer=null,pending=false,focusNew=false,toastT=null,N={},F='all',pmode='week',psel=today(),T=null,ctx=null,ctx2=null,openR={};
-try{F=sessionStorage.getItem('f')||'all';pmode=sessionStorage.getItem('pm')||'week';psel=sessionStorage.getItem('ps')||today()}catch(e){}
+let editing=false,emode='rows',undo=null,A=null,timer=null,pending=false,focusNew=false,toastT=null,N={},F='all',pmode='day',psel=today(),T=null,ctx=null,ctx2=null,openR={};
+try{F=sessionStorage.getItem('f')||'all';pmode=sessionStorage.getItem('pm')||'day';psel=sessionStorage.getItem('ps')||today()}catch(e){}
 try{T=JSON.parse(localStorage.getItem(TKEY)||'null')}catch(e){}
 if(window.claude&&claude.use)claude.use('artifact').then(a=>{A=a}).catch(()=>{});
 const app=$('#app'),sheet=$('#sheet'),toastEl=$('#toast');
@@ -296,7 +296,7 @@ if(l.kind==='menu'&&wkOf(d)===weekKey()){const dow=pd(d).getDay()+1;picks(l).fil
 (routinesOn(d)).forEach(r=>{if(!(r.l.days||[]).length||(r.l.dates||[]).some(x=>x.date===d))o.push({c:col(r.l.color),text:r.l.name,go:'list-'+r.l.id})})}
 return o}
 const wi=x=>'<button class="wi'+(x.done?' done':'')+'" style="--c:'+x.c+'" data-act="'+(x.id?'edititem':'go')+'" data-id="'+esc(x.id||'')+'" data-c="'+esc(x.go||'')+'">'+(x.time?'<b>'+ftime(x.time)+'</b> ':'')+esc(x.text)+'</button>';
-function dayList(d){const ti=onDay(d);let h=ti.length?ti.map(x=>itemRow(x)).join(''):'<p class="empty">Nothing scheduled.</p>';
+function dayList(d){const ti=onDay(d),tk=ti.filter(x=>x.kind!=='event'),tdn=tk.filter(x=>x.done).length;let h='<h3 class="sec" style="margin-top:10px">Checklist'+(tk.length?' · '+tdn+' of '+tk.length+' done':'')+'</h3><form class="add" id="qtf" data-d="'+d+'" style="margin:0 0 10px"><input id="qt" placeholder="Add a to-do for '+(d===today()?'today':esc(fmt(d,{weekday:'long'})))+'" autocomplete="off" enterkeyhint="done"><button>Add</button></form>'+(ti.length?ti.map(x=>itemRow(x)).join(''):'<p class="empty">Nothing yet.</p>');if(d===today()){const car=carried();if(car.length)h+='<h3 class="sec">Carried over · pick a new day, no guilt</h3>'+car.map(x=>itemRow(x,x.wt==='day'?'from '+fmt(x.wv,{month:'short',day:'numeric'}):'from earlier')).join('')}
 if(lifeOn()){const rs=routinesOn(d);if(rs.length)h+='<h3 class="sec">Routines + lists</h3>'+rs.map(routineCard).join('');const ex=dayStuff(d).filter(x=>!x.id&&!routinesOn(d).some(r=>'list-'+r.l.id===x.go&&!/rotation|menu/.test(r.l.kind||'')));if(ex.length)h+='<h3 class="sec">Chores + menus</h3><div class="wk">'+ex.map(wi).join('')+'</div>';
 if(d<=today()){const hs=S.habits.filter(x=>habDone(x,d));if(hs.length)h+='<p class="hint">Habits done: '+hs.map(x=>esc(x.name)).join(', ')+'</p>'}}
 return h+addBtn('day',d,'+ Add to '+fmt(d,{weekday:'short'}))}
